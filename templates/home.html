@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find quality learning resources with LearnMate, your personal AI learning assistant.">
+    <meta name="theme-color" content="#0f3d4c">
+
+    <title>LearnMate — Your Learning Companion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+        defer>
+    </script>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <a href="#resources" class="skip-link">Skip to resources</a>
+
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main">
+            <a href="/" class="brand">
+                LearnMate
+            </a>
+
+            <div class="nav-links">
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#assistant" class="nav-link nav-link--cta">Ask LearnMate</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <h1>Find the right course for what you want to learn next.</h1>
+
+                    <p class="hero-lead">
+                        Browse a library of hand-picked learning materials, or tell
+                        LearnMate your goal and get recommendations that fit.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#assistant" class="primary-button">Ask LearnMate</a>
+                        <a href="#resources" class="text-button">Browse the library</a>
+                    </div>
+                </div>
+
+                <div class="hero-preview" aria-hidden="true">
+                    <div class="preview-window">
+                        <div class="preview-bar">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="preview-body">
+                            <p class="bubble bubble--user">I want to learn Python.</p>
+                            <p class="bubble bubble--bot">
+                                Here are three beginner-friendly picks from the library,
+                                starting with the fundamentals.
+                            </p>
+                            <div class="mini-result">
+                                <span class="mini-tag">Python</span>
+                                <span class="mini-line"></span>
+                            </div>
+                            <div class="mini-result">
+                                <span class="mini-tag">Beginner</span>
+                                <span class="mini-line mini-line--short"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="resources section-container" id="resources">
+            <div class="section-heading">
+                <h2>Explore learning resources</h2>
+                <p>Hand-picked materials to help you build new skills.</p>
+            </div>
+
+            <div class="resource-grid">
+                {% for resource in resources %}
+                    <article class="resource-card">
+                        <div class="card-top">
+                            <span class="category">{{ resource.category }}</span>
+                            <span class="level">{{ resource.level }}</span>
+                        </div>
+
+                        <h3>{{ resource.title }}</h3>
+
+                        <p>{{ resource.description }}</p>
+
+                        <a href="{{ resource.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="resource-link">
+                            Open resource
+                            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                                <path d="M7 4h9v9M16 4 5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">No learning resources available yet. Check back soon.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="assistant-section" id="assistant">
+            <div class="assistant-inner">
+                <div class="assistant-heading">
+                    <h2>Not sure where to start?</h2>
+                    <p>
+                        Tell LearnMate what you want to learn. It searches our
+                        library and suggests the resources that fit your goal.
+                    </p>
+                </div>
+
+                <div class="assistant-container">
+                    <aiconnect-chat
+                        variant="inline"
+                        mcp="http://172.20.185.201:7108/mcp"
+                        heading="LearnMate Assistant"
+                        credit
+                        system="You are LearnMate, a helpful learning resource assistant. Help users find learning materials from the available library. Always use the search_resources tool before recommending resources. Search using relevant keywords and avoid unnecessary restrictive filters. Only recommend resources returned by the tool. Explain briefly what each resource teaches and why it matches the user's goal. If no resources are found, say so honestly and suggest another search. Never invent courses, links, or resources. Keep responses clear, friendly and concise. Answer in the user's language."
+                        suggestions='["Recommend a beginner Django course", "I want to learn Python", "Find JavaScript tutorials"]'
+                        tool-labels='{"search_resources": "Searching learning resources"}'>
+                    </aiconnect-chat>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a href="/" class="footer-brand">LearnMate</a>
+            <p>© 2026 LearnMate. Learn at your own pace.</p>
+        </div>
+    </footer>
+
+
+    <script>
+    /* Let the page keep scrolling once the chat reaches the end of its own scroll */
+    (function () {
+        var chat = document.querySelector('aiconnect-chat');
+        if (!chat) return;
+
+        function findScroller(path) {
+            for (var i = 0; i < path.length; i++) {
+                var el = path[i];
+                if (el === chat.parentNode || !(el instanceof Element)) continue;
+                if (el.scrollHeight > el.clientHeight + 1) {
+                    var oy = getComputedStyle(el).overflowY;
+                    if (oy === 'auto' || oy === 'scroll') return el;
+                }
+                if (el === chat) break;
+            }
+            return null;
+        }
+
+        function atEdge(el, dy) {
+            if (dy > 0) return el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            if (dy < 0) return el.scrollTop <= 0;
+            return false;
+        }
+
+        chat.addEventListener('wheel', function (e) {
+            var scroller = findScroller(e.composedPath());
+            if (!scroller || atEdge(scroller, e.deltaY)) {
+                window.scrollBy(0, e.deltaY);
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        var lastY = null;
+        chat.addEventListener('touchstart', function (e) {
+            lastY = e.touches[0].clientY;
+        }, { passive: true });
+
+        chat.addEventListener('touchmove', function (e) {
+            if (lastY === null) return;
+            var y = e.touches[0].clientY;
+            var dy = lastY - y;
+            lastY = y;
+            var scroller = findScroller(e.composedPath());
+            if (!scroller || atEdge(scroller, dy)) {
+                window.scrollBy(0, dy);
+                e.preventDefault();
+            }
+        }, { passive: false });
+    })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Django
+.env
+staticfiles/
+media/
+
+# Node
+node_modules/
+
+# Environment and secrets
+.env.*
+!.env.example
+
+# Editors
+.vscode/
+.idea/
